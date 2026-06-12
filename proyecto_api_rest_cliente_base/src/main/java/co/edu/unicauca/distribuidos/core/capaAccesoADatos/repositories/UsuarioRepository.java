@@ -40,6 +40,16 @@ public class UsuarioRepository {
 		return objCliente;
 	}
 
+	public boolean existsByCodigoUnico(String codigoUnico) {
+		return listaDeClientes.stream()
+			.anyMatch(c -> c.getCodigoUnico() != null && c.getCodigoUnico().equals(codigoUnico));
+	}
+
+	public boolean existsByEmail(String email) {
+		return listaDeClientes.stream()
+			.anyMatch(c -> c.getEmail() != null && c.getEmail().equalsIgnoreCase(email));
+	}
+
 	public ClienteEntity save(ClienteEntity cliente) {
 		System.out.println("Invocando a almacenar cliente");
 		cliente.setId(pos);
@@ -83,13 +93,13 @@ public class UsuarioRepository {
 	}
 
 	private void cargarClientes() {
-		ClienteEntity objCliente1 = new ClienteEntity(1, "Juan", "Perez", "juan@unicauca.edu.co", new Date());
+		ClienteEntity objCliente1 = new ClienteEntity(1, "Juan", "Perez", "juan@unicauca.edu.co", "CLI-001", new Date());
 		this.listaDeClientes.add(objCliente1);
-		ClienteEntity objCliente2 = new ClienteEntity(2, "Catalina", "Lopez", "catalina@unicauca.edu.co", new Date());
+		ClienteEntity objCliente2 = new ClienteEntity(2, "Catalina", "Lopez", "catalina@unicauca.edu.co", "CLI-002", new Date());
 		this.listaDeClientes.add(objCliente2);
-		ClienteEntity objCliente3 = new ClienteEntity(3, "Sandra", "Sanchez", "Sandra@unicauca.edu.co", new Date());
+		ClienteEntity objCliente3 = new ClienteEntity(3, "Sandra", "Sanchez", "Sandra@unicauca.edu.co", "CLI-003", new Date());
 		this.listaDeClientes.add(objCliente3);
-		ClienteEntity objCliente = new ClienteEntity(4, "Andres", "Perez", "andres@unicauca.edu.co", new Date());
+		ClienteEntity objCliente = new ClienteEntity(4, "Andres", "Perez", "andres@unicauca.edu.co", "CLI-004", new Date());
 		this.listaDeClientes.add(objCliente);
 	}
 

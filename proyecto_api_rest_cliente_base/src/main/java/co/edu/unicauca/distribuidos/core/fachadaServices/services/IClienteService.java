@@ -16,4 +16,8 @@ public interface IClienteService {
 	public ClienteDTO update(Integer id, ClienteDTO cliente);
 
 	public boolean delete(Integer id);
+
+	public boolean existsByCodigoUnico(String codigoUnico);
+
+	public boolean existsByEmail(String email);
 }

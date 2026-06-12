@@ -1,4 +1,3 @@
-
 package co.edu.unicauca.distribuidos.core.fachadaServices.services;
 
 import java.util.Date;
@@ -11,6 +10,7 @@ import org.springframework.stereotype.Service;
 import co.edu.unicauca.distribuidos.core.capaAccesoADatos.models.ClienteEntity;
 import co.edu.unicauca.distribuidos.core.capaAccesoADatos.repositories.UsuarioRepository;
 import co.edu.unicauca.distribuidos.core.fachadaServices.DTO.ClienteDTO;
+import co.edu.unicauca.distribuidos.core.fachadaServices.exceptions.ReglaNegocioException;
 
 @Service
 public class ClienteServiceImpl implements IClienteService {
@@ -36,12 +36,21 @@ public class ClienteServiceImpl implements IClienteService {
 	@Override
 	public ClienteDTO findById(Integer id) {
 		ClienteEntity objCLienteEntity = this.servicioAccesoBaseDatos.findById(id);
+		if (objCLienteEntity == null) {
+			return null;
+		}
 		ClienteDTO clienteDTO = this.modelMapper.map(objCLienteEntity, ClienteDTO.class);
 		return clienteDTO;
 	}
 
 	@Override
 	public ClienteDTO save(ClienteDTO cliente) {
+		if (servicioAccesoBaseDatos.existsByEmail(cliente.getEmail())) {
+			throw new ReglaNegocioException("Ya existe un cliente con el correo " + cliente.getEmail());
+		}
+		if (servicioAccesoBaseDatos.existsByCodigoUnico(cliente.getCodigoUnico())) {
+			throw new ReglaNegocioException("Ya existe un cliente con el código único " + cliente.getCodigoUnico());
+		}
 		ClienteEntity clienteEntity = this.modelMapper.map(cliente, ClienteEntity.class);
 		clienteEntity.setCreateAt(new Date());
 		ClienteEntity objCLienteEntity = this.servicioAccesoBaseDatos.save(clienteEntity);
@@ -51,6 +60,14 @@ public class ClienteServiceImpl implements IClienteService {
 
 	@Override
 	public ClienteDTO update(Integer id, ClienteDTO cliente) {
+		ClienteEntity existente = this.servicioAccesoBaseDatos.findById(id);
+		if (existente == null) {
+			throw new ReglaNegocioException("El cliente con id " + id + " no existe");
+		}
+		if (!existente.getEmail().equalsIgnoreCase(cliente.getEmail()) 
+				&& servicioAccesoBaseDatos.existsByEmail(cliente.getEmail())) {
+			throw new ReglaNegocioException("Ya existe otro cliente con el correo " + cliente.getEmail());
+		}
 		ClienteEntity clienteEntity = this.modelMapper.map(cliente, ClienteEntity.class);
 		ClienteEntity clienteEntityActualizado = this.servicioAccesoBaseDatos.update(id, clienteEntity);
 		ClienteDTO clienteDTO = this.modelMapper.map(clienteEntityActualizado, ClienteDTO.class);
@@ -60,5 +77,15 @@ public class ClienteServiceImpl implements IClienteService {
 	@Override
 	public boolean delete(Integer id) {
 		return this.servicioAccesoBaseDatos.delete(id);
+	}
+
+	@Override
+	public boolean existsByCodigoUnico(String codigoUnico) {
+		return servicioAccesoBaseDatos.existsByCodigoUnico(codigoUnico);
+	}
+
+	@Override
+	public boolean existsByEmail(String email) {
+		return servicioAccesoBaseDatos.existsByEmail(email);
 	}
 }

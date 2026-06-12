@@ -3,5 +3,6 @@ export class Cliente {
   nombre: string = '';
   apellido: string = '';
   email: string = '';
+  codigoUnico: string = '';
   createAt?: Date;
 }

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { Cliente } from '../modelos/cliente';
 
 @Injectable({
@@ -13,6 +14,18 @@ export class ClienteService {
   constructor(private http: HttpClient) { }
 
   create(cliente: Cliente): Observable<Cliente> {
-    return this.http.post<Cliente>(this.urlEndPoint, cliente, { headers: this.httpHeaders });
+    return this.http.post<Cliente>(this.urlEndPoint, cliente, { headers: this.httpHeaders }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  validarCodigoUnico(codigo: string): Observable<boolean> {
+    return this.http.get<boolean>(`${this.urlEndPoint}/validar-codigo?codigo=${codigo}`).pipe(
+      catchError(() => throwError(() => new Error('Error al validar código')))
+    );
+  }
+
+  private handleError(error: HttpErrorResponse): Observable<never> {
+    return throwError(() => error);
   }
 }

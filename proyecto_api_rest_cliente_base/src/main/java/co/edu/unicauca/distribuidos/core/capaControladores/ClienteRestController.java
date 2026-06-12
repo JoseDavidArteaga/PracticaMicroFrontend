@@ -1,10 +1,11 @@
-
 package co.edu.unicauca.distribuidos.core.capaControladores;
 
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import co.edu.unicauca.distribuidos.core.fachadaServices.DTO.ClienteDTO;
 import co.edu.unicauca.distribuidos.core.fachadaServices.services.IClienteService;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api")
@@ -31,23 +33,27 @@ public class ClienteRestController {
 	private IClienteService clienteService;
 
 	@GetMapping("/clientes") 
-	public List<ClienteDTO> listarClientes() {
-		return clienteService.findAll();
+	public ResponseEntity<List<ClienteDTO>> listarClientes() {
+		List<ClienteDTO> clientes = clienteService.findAll();
+		return ResponseEntity.ok(clientes);
 	}
 
 	@GetMapping("/clientes/{id}")
-	public ClienteDTO consultarCliente(@PathVariable Integer id) {
-		ClienteDTO objCliente = null;
-		objCliente = clienteService.findById(id);
-		return objCliente;
+	public ResponseEntity<ClienteDTO> consultarCliente(@PathVariable Integer id) {
+		ClienteDTO objCliente = clienteService.findById(id);
+		if (objCliente == null) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(objCliente);
 	}
 
-	
 	@GetMapping("/clientes2")
-	public ClienteDTO consultarCliente2(@RequestParam Integer id) {
-		ClienteDTO objCliente = null;
-		objCliente = clienteService.findById(id);
-		return objCliente;
+	public ResponseEntity<ClienteDTO> consultarCliente2(@RequestParam Integer id) {
+		ClienteDTO objCliente = clienteService.findById(id);
+		if (objCliente == null) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(objCliente);
 	}
 
 	@GetMapping("clientes2/{name}/{age}")
@@ -67,30 +73,35 @@ public class ClienteRestController {
 	}
 
 	@PostMapping("/clientes")
-	public ClienteDTO crearCliente(@RequestBody ClienteDTO cliente) {
-		ClienteDTO objCliente = null;
-		objCliente = clienteService.save(cliente);
-		return objCliente;
+	public ResponseEntity<ClienteDTO> crearCliente(@Valid @RequestBody ClienteDTO cliente) {
+		ClienteDTO objCliente = clienteService.save(cliente);
+		return ResponseEntity.status(HttpStatus.CREATED).body(objCliente);
+	}
+
+	@GetMapping("/clientes/validar-codigo")
+	public ResponseEntity<Boolean> validarCodigoUnico(@RequestParam String codigo) {
+		boolean disponible = !clienteService.existsByCodigoUnico(codigo);
+		return ResponseEntity.ok(disponible);
 	}
 
 	@PutMapping("/clientes/{id}")
-	public ClienteDTO actualizarCliente(@RequestBody ClienteDTO cliente, @PathVariable Integer id) {
-		ClienteDTO objCliente = null;
+	public ResponseEntity<ClienteDTO> actualizarCliente(@RequestBody ClienteDTO cliente, @PathVariable Integer id) {
 		ClienteDTO clienteActual = clienteService.findById(id);
-		if (clienteActual != null) {
-			objCliente = clienteService.update(id, cliente);
+		if (clienteActual == null) {
+			return ResponseEntity.notFound().build();
 		}
-		return objCliente;
+		ClienteDTO objCliente = clienteService.update(id, cliente);
+		return ResponseEntity.ok(objCliente);
 	}
 
 	@DeleteMapping("/clientes/{id}")
-	public Boolean eliminarCliente(@PathVariable Integer id) {
-		Boolean bandera = false;
+	public ResponseEntity<Void> eliminarCliente(@PathVariable Integer id) {
 		ClienteDTO clienteActual = clienteService.findById(id);
-		if (clienteActual != null) {
-			bandera = clienteService.delete(id);
+		if (clienteActual == null) {
+			return ResponseEntity.notFound().build();
 		}
-		return bandera;
+		clienteService.delete(id);
+		return ResponseEntity.noContent().build();
 	}
 
 	@GetMapping("/clientes/listarCabeceras")
